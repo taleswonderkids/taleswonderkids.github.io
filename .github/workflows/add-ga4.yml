@@ -1,0 +1,34 @@
+name: Add GA4 tag
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  add-ga4:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Insert GA4 tag into all HTML files
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          mid = 'G-6SLP2VWX3D'
+          snippet = '<!-- Google tag (gtag.js) -->\n<script async src="https://www.googletagmanager.com/gtag/js?id=' + mid + '"></script>\n<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag(\'js\',new Date());gtag(\'config\',\'' + mid + '\');</script>\n'
+          count = 0
+          for p in pathlib.Path('.').rglob('*.html'):
+              t = p.read_text(encoding='utf-8', errors='ignore')
+              if mid in t:
+                  continue
+              m = re.search(r'<head[^>]*>', t, re.I)
+              if m:
+                  p.write_text(t[:m.end()] + '\n' + snippet + t[m.end():], encoding='utf-8')
+                  count += 1
+                  print(p)
+          print('updated', count)
+          PY
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Add GA4 tag G-6SLP2VWX3D to all pages"
+          git push
