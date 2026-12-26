@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'story-free-gift.zip'
+      - 'story-new-year-gift.zip'
 permissions:
   contents: write
 jobs:
@@ -13,12 +14,12 @@ jobs:
       - name: Extract free gift files
         run: |
           rm -rf /tmp/extract && mkdir -p /tmp/extract
-          unzip -o story-free-gift.zip -d /tmp/extract
+          for z in story-new-year-gift.zip story-free-gift.zip; do if [ -f "$z" ]; then unzip -o "$z" -d /tmp/extract; fi; done
           SRC=$(dirname "$(find /tmp/extract -name free-gift.html | head -1)")
           echo "Source: $SRC"
           cp "$SRC/free-gift.html" ./free-gift.html
           if [ -d "$SRC/free-gifts" ]; then mkdir -p free-gifts && cp -a "$SRC/free-gifts/." free-gifts/; fi
-          rm -f story-free-gift.zip
+          rm -f story-free-gift.zip story-new-year-gift.zip
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
